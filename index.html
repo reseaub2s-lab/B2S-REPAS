@@ -1,932 +1,269 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B2S Saint-Malo - Inscription au repas mensuel B2S</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        b2sBurgundy: '#4A1525',
-                        b2sRose: '#D946EF',
-                        b2sDark: '#2C0D16'
-                    }
-                }
-            }
-        }
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.tailwindcss.com https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>B2S Saint-Malo - Inscription au repas mensuel B2S</title>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script src="tailwind-config.js"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
 
-    <!-- En-tête responsive -->
-    <header class="bg-b2sBurgundy text-white shadow-md py-4 sm:py-6 px-3 sm:px-4">
-        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
-            
-            <div class="flex-shrink-0">
-                <img src="rhumlogo.png" alt="Logo Route du Rhum" class="h-24 sm:h-36 md:h-44 lg:h-52 object-contain rounded shadow-sm bg-white/10 p-1" onerror="this.onerror=null; this.src='https://via.placeholder.com/200x200/4A1525/FFFFFF?text=Rhum';">
-            </div>
-
-            <div class="flex-grow flex flex-col items-center text-center w-full">
-                <h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-wide">Repas Mensuel des Membres B2S</h1>
-                <p id="event-date" class="text-b2sRose font-medium mt-1 text-sm sm:text-base md:text-lg mb-3 sm:mb-4"></p>
-                
-                <div class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-md justify-items-center">
-                    <div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
-                        <span id="stat-presents" class="text-base sm:text-xl md:text-2xl font-extrabold text-green-300">0</span>
-                        <span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Présents</span>
-                    </div>
-                    <div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
-                        <span id="stat-guests" class="text-base sm:text-xl md:text-2xl font-extrabold text-pink-300">0</span>
-                        <span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Invités</span>
-                    </div>
-                    <div class="flex flex-col items-center bg-b2sRose/40 backdrop-blur-sm border border-b2sRose rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-lg">
-                        <span id="stat-total-repas" class="text-base sm:text-xl md:text-2xl font-extrabold text-white">0</span>
-                        <span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-white font-semibold">Total</span>
-                    </div>
-                    <div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
-                        <span id="stat-absents" class="text-base sm:text-xl md:text-2xl font-extrabold text-red-300">0</span>
-                        <span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Absents</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="flex-shrink-0">
-                <img src="NEW LOGO B2S.jpg" alt="Logo B2S Saint-Malo" class="h-24 sm:h-36 md:h-44 lg:h-52 object-contain rounded shadow-sm bg-white/10 p-1" onerror="this.onerror=null; this.src='https://via.placeholder.com/200x200/4A1525/FFFFFF?text=B2S';">
-            </div>
-
-        </div>
-    </header>
-
-    <!-- Contenu Principal -->
-    <main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 w-full flex-grow">
-
-        <!-- Espace Administrateur Trigger -->
-        <div class="flex justify-end mb-4">
-            <div id="admin-trigger-box">
-                <button onclick="toggleAdminLogin()" class="text-xs text-b2sRose hover:underline font-medium">🔑 Espace Administrateur</button>
-            </div>
-            <div id="admin-active-box" class="hidden flex items-center gap-3">
-                <span class="bg-b2sRose text-white text-xs px-2.5 py-1 rounded-full font-semibold">Mode Admin Actif</span>
-                <button onclick="exitAdmin()" class="bg-slate-200 text-slate-700 hover:bg-slate-300 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors">Quitter Admin</button>
-            </div>
-        </div>
-
-        <!-- Formulaire de Connexion Admin -->
-        <div id="admin-login-box" class="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 border border-slate-100 hidden">
-            <h2 class="text-base sm:text-lg font-semibold text-b2sBurgundy mb-3">Connexion Administrateur</h2>
-            <div class="flex flex-col gap-3">
-                <input type="password" id="admin-password" placeholder="Mot de passe administrateur" onkeypress="if(event.key==='Enter') checkAdmin()" class="p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-b2sRose focus:outline-none text-sm sm:text-base">
-                <div class="flex gap-2">
-                    <button type="button" onclick="checkAdmin()" class="flex-grow bg-b2sRose text-white px-6 py-3 rounded-lg font-medium hover:bg-pink-700 transition-colors text-sm sm:text-base">Valider Admin</button>
-                    <button type="button" onclick="toggleAdminLogin()" class="bg-slate-200 text-slate-700 px-4 py-3 rounded-lg text-sm">Fermer</button>
-                </div>
-            </div>
-            <p id="admin-error" class="text-red-500 text-sm mt-2 hidden"></p>
-        </div>
-
-        <!-- Panneau de Gestion Administrateur -->
-        <div id="admin-tools-box" class="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200 hidden space-y-6">
-            
-            <!-- 1. Saisie / Modification Réponse par Admin -->
-            <div class="border-b border-slate-200 pb-5">
-                <h3 class="text-base font-bold text-b2sBurgundy mb-2">✏️ Saisir / Modifier la réponse d'un membre</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Sélectionnez un membre :</label>
-                        <select id="admin-edit-member" onchange="adminLoadMemberResponse(this.value)" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                            <option value="">-- Choisir un membre --</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Statut Présence :</label>
-                        <select id="admin-edit-attendance" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                            <option value="Présent">Présent(e)</option>
-                            <option value="Absent">Absent(e)</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nombre d'invités :</label>
-                        <input type="number" id="admin-edit-guests" min="0" max="10" value="0" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Commentaire / Remarque :</label>
-                        <input type="text" id="admin-edit-comment" placeholder="Optionnel" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                    </div>
-                </div>
-                <button onclick="adminSaveMemberResponse()" class="bg-b2sBurgundy text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-b2sDark transition-colors shadow-sm">
-                    💾 Enregistrer la réponse
-                </button>
-            </div>
-
-            <!-- 2. Gestion des membres (Ajout / Suppression) -->
-            <div class="border-b border-slate-200 pb-5">
-                <h3 class="text-base font-bold text-b2sBurgundy mb-2">👤 Gestion de la Liste des Membres</h3>
-                
-                <div class="flex flex-col sm:flex-row gap-3 mb-4">
-                    <input type="text" id="admin-new-member" placeholder="NOM Prénom (ex: DUPONT Jean)" class="p-2.5 border border-slate-300 rounded-lg text-sm flex-grow focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                    <button onclick="adminAddMember()" class="bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-sm">
-                        ➕ Ajouter ce membre
-                    </button>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <select id="admin-delete-member-select" class="p-2.5 border border-slate-300 rounded-lg text-sm flex-grow focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                        <option value="">-- Sélectionner un membre à supprimer --</option>
-                    </select>
-                    <button onclick="adminDeleteMember()" class="bg-red-600 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors shadow-sm">
-                        🗑️ Supprimer le membre
-                    </button>
-                </div>
-            </div>
-
-            <!-- 3. Réinitialisation de mot de passe -->
-            <div>
-                <h3 class="text-base font-bold text-b2sBurgundy mb-2">📧 Mot de passe membre</h3>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <select id="admin-user-select" class="p-2.5 border border-slate-300 rounded-lg text-sm flex-grow focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                        <option value="">-- Choisir un membre --</option>
-                    </select>
-                    <button onclick="adminSendResetEmail()" class="bg-slate-700 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition-colors shadow-sm">
-                        Envoyer lien de réinitialisation
-                    </button>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- Section Connexion / Identification Membre -->
-        <section id="form-section" class="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 sm:mb-8 border border-slate-100">
-            <div class="flex justify-between items-center mb-4 sm:mb-6 pb-3 border-b border-slate-100">
-                <h2 id="welcome-member" class="text-lg sm:text-xl font-bold text-b2sBurgundy">Identification Membre</h2>
-            </div>
-
-            <!-- ÉTAPE 1 : Sélection du membre -->
-            <div class="mb-4 p-4 bg-slate-50 border border-slate-200 rounded-lg">
-                <label for="user-select" class="block text-sm font-semibold text-slate-700 mb-2">Qui êtes-vous ? *</label>
-                <select id="user-select" onchange="onUserSelected(this.value)" class="w-full p-3 border border-slate-300 rounded-lg text-sm sm:text-base focus:ring-2 focus:ring-b2sRose focus:outline-none bg-white">
-                    <option value="">-- Sélectionnez votre nom dans la liste --</option>
-                </select>
-            </div>
-
-            <!-- ÉTAPE 2 : Authentification (Affiché après sélection) -->
-            <div id="auth-box" class="hidden mb-6 p-4 bg-slate-100 border border-slate-200 rounded-lg space-y-3">
-                <p id="auth-status-msg" class="text-sm font-medium text-slate-700"></p>
-
-                <div id="email-group" class="hidden">
-                    <label for="user-email" class="block text-xs font-semibold text-slate-600 mb-1">Votre e-mail *</label>
-                    <input type="email" id="user-email" placeholder="nom@exemple.fr" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                </div>
-
-                <div>
-                    <label for="user-password" class="block text-xs font-semibold text-slate-600 mb-1">Votre mot de passe *</label>
-                    <input type="password" id="user-password" placeholder="Mot de passe" onkeypress="if(event.key==='Enter') handleUserAuth()" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
-                </div>
-
-                <div class="flex items-center gap-3 pt-1">
-                    <button type="button" onclick="handleUserAuth()" id="btn-auth-submit" class="bg-b2sBurgundy text-white text-xs px-4 py-2.5 rounded-lg font-semibold hover:bg-b2sDark transition-colors">
-                        Se connecter
-                    </button>
-                    <button type="button" onclick="userRequestResetPassword()" class="text-xs text-slate-500 hover:text-b2sBurgundy underline">
-                        Mot de passe oublié ?
-                    </button>
-                </div>
-                <p id="user-auth-error" class="text-xs text-red-600 font-medium hidden"></p>
-            </div>
-
-            <!-- ÉTAPE 3 : Formulaire de réponse -->
-            <form id="rsvp-form" onsubmit="submitRsvp(event)" class="space-y-6 opacity-50 pointer-events-none transition-opacity duration-200">
-                <div id="authenticated-badge" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3 rounded-lg flex justify-between items-center">
-                    <span>Authentifié sous le nom de <strong id="logged-user-name"></strong></span>
-                    <button type="button" onclick="logoutUser()" class="text-xs text-red-600 hover:underline font-medium">Déconnexion</button>
-                </div>
-
-                <div>
-                    <label class="block font-medium text-slate-700 mb-2 text-sm sm:text-base">Serez-vous présent(e) ? *</label>
-                    <div class="flex flex-row items-center gap-8">
-                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="radio" name="attendance" value="Présent" required onclick="toggleGuests(true)" class="w-4 h-4 text-b2sRose focus:ring-b2sRose">
-                            <span class="font-medium text-green-700 text-sm sm:text-base">Présent(e)</span>
-                        </label>
-                        <label class="flex items-center gap-2 cursor-pointer select-none">
-                            <input type="radio" name="attendance" value="Absent" required onclick="toggleGuests(false)" class="w-4 h-4 text-b2sRose focus:ring-b2sRose">
-                            <span class="font-medium text-red-600 text-sm sm:text-base">Absent(e)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div id="guests-container" class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200 hidden">
-                    <label class="flex items-center gap-3 cursor-pointer">
-                        <input type="checkbox" id="has-guests" onchange="toggleGuestCount()" class="w-5 h-5 text-b2sRose rounded focus:ring-b2sRose">
-                        <span class="font-medium text-slate-700 text-sm sm:text-base">Je suis accompagné(e) par des invité(e)s</span>
-                    </label>
-
-                    <div id="guest-count-box" class="hidden pl-6 pt-2">
-                        <label class="block text-xs sm:text-sm font-medium text-slate-600 mb-1">Nombre d'invité(e)(s) supplémentaire(s) :</label>
-                        <input type="number" id="guest-number" min="1" max="10" value="1" class="w-32 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-b2sRose focus:outline-none text-sm sm:text-base">
-                        <p class="text-xs text-slate-500 mt-1">Tarif : Facturation du repas en plus par personne invitée.</p>
-                    </div>
-                </div>
-
-                <div>
-                    <label for="comment" class="block font-medium text-slate-700 mb-2 text-sm sm:text-base">Commentaires / Régimes alimentaires / Remarques :</label>
-                    <textarea id="comment" rows="3" placeholder="Laissez un commentaire ici..." class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-b2sRose focus:outline-none text-sm sm:text-base"></textarea>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <button type="submit" class="flex-grow bg-b2sRose text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition-colors shadow-sm text-sm sm:text-base">
-                        Enregistrer / Mettre à jour ma réponse
-                    </button>
-                    <button type="button" onclick="resetForm()" class="bg-slate-200 text-slate-700 px-4 py-3 rounded-lg font-medium hover:bg-slate-300 transition-colors text-sm">
-                        🔄 Réinitialiser
-                    </button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Liste Publique de TOUS les Membres -->
-        <div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-100 mb-8">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 pb-2 border-b border-slate-100 gap-3">
-                <h3 class="text-base sm:text-md font-bold text-b2sBurgundy">👥 Suivi des Inscriptions de tous les Membres</h3>
-                
-                <div id="admin-controls" class="hidden flex items-center gap-2">
-                    <button onclick="exportToCSV()" class="bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-1 shadow-sm">
-                        📥 Télécharger le récapitulatif (CSV)
-                    </button>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto max-h-[500px] overflow-y-auto">
-                <table class="w-full text-left border-collapse min-w-[500px]">
-                    <thead>
-                        <tr class="text-xs uppercase text-slate-500 bg-slate-100 sticky top-0">
-                            <th class="p-3">Membre</th>
-                            <th class="p-3">Statut</th>
-                            <th class="p-3">Invités</th>
-                            <th class="p-3">Commentaire</th>
-                            <th id="th-actions" class="p-3 hidden">Actions Admin</th>
-                        </tr>
-                    </thead>
-                    <tbody id="responses-table-body" class="text-sm divide-y divide-slate-100">
-                        <tr><td colspan="5" class="p-4 text-center text-slate-400 italic">Chargement des données en temps réel...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Pied de page -->
-    <footer class="bg-b2sDark text-white py-4 text-center text-xs">
-        <p>&copy; 2026 B2S Saint-Malo-Marc Delaunay - Tous droits réservés.</p>
-    </footer>
-
-    <!-- Firebase SDK (Modular v10) -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { getAuth, sendPasswordResetEmail, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";       
-        
-        const firebaseConfig = {
-            apiKey: "AIzaSyCxVMelgvx7I1Q5sJ70xP4ActosaKBjNjo",
-            authDomain: "b2s-saint-malo.firebaseapp.com",
-            projectId: "b2s-saint-malo",
-            storageBucket: "b2s-saint-malo.firebasestorage.app",
-            messagingSenderId: "828867699068",
-            appId: "1:828867699068:web:6ddfcadf684b903ca484f9"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-
-        let ALL_MEMBERS = [
-            "ANCEAUME Thierry", "AUZEMERY Franck", "BOUCHARD Yves", "BOUQUET Jean-Charles",
-            "BRAULT Jérémy", "BRUGARO Vincent", "CHAMPSAUR Mathieu", "CHOLLET WEYL Aurélie",
-            "DELAUNAY Marc", "FERDEAU Quentin", "FONTAINE Frédéric", "FOUVILLE Laurent",
-            "HUSSON Laurent", "LE LONS Thomas", "LEREDE Xavier", "LEROUX Erwan",
-            "LESACHER Romain", "LEVILLAIN Hans", "MONMARCHE Sébastien", "QUEBRIAC Yann",
-            "REBEYROLE Christophe", "TAILLANDIER Thierry"
-        ];
-
-        const ADMIN_PASSWORD = "admin2026"; 
-        let isAdmin = false;
-        let currentMember = "";
-        let isAuthenticatedUser = false;
-        let globalResponses = {};
-
-        async function loadCustomMembersList() {
-            try {
-                const listDoc = await getDoc(doc(db, "b2s_config", "members_list"));
-                if (listDoc.exists() && Array.isArray(listDoc.data().members)) {
-                    ALL_MEMBERS = listDoc.data().members;
-                }
-            } catch(e) {
-                console.error("Erreur chargement liste membres:", e);
-            }
-            populateMemberSelects();
-            updateDashboard();
-        }
-
-        async function saveMembersList() {
-            try {
-                await setDoc(doc(db, "b2s_config", "members_list"), { members: ALL_MEMBERS });
-            } catch(e) {
-                console.error("Erreur sauvegarde membres:", e);
-            }
-        }
-
-        function populateMemberSelects() {
-            const selects = [
-                document.getElementById('user-select'),
-                document.getElementById('admin-user-select'),
-                document.getElementById('admin-edit-member'),
-                document.getElementById('admin-delete-member-select')
-            ];
-
-            selects.forEach(sel => {
-                if (!sel) return;
-                const firstOpt = sel.options[0];
-                sel.innerHTML = '';
-                if (firstOpt) sel.appendChild(firstOpt);
-            });
-
-            ALL_MEMBERS.sort().forEach(member => {
-                selects.forEach(sel => {
-                    if (sel) {
-                        const opt = document.createElement('option');
-                        opt.value = member;
-                        opt.textContent = member;
-                        sel.appendChild(opt);
-                    }
-                });
-            });
-        }
-
-        window.adminAddMember = async function() {
-            const input = document.getElementById('admin-new-member');
-            const name = input.value.trim();
-            if (!name) {
-                alert("Veuillez entrer un nom et prénom.");
-                return;
-            }
-            if (ALL_MEMBERS.includes(name)) {
-                alert("Ce membre existe déjà dans la liste.");
-                return;
-            }
-
-            ALL_MEMBERS.push(name);
-            await saveMembersList();
-            populateMemberSelects();
-            updateDashboard();
-            input.value = "";
-            alert(`Le membre ${name} a été ajouté avec succès.`);
-        };
-
-        window.adminDeleteMember = async function() {
-            const select = document.getElementById('admin-delete-member-select');
-            const memberToDelete = select.value;
-
-            if (!memberToDelete) {
-                alert("Veuillez sélectionner un membre à supprimer.");
-                return;
-            }
-
-            // ÉTAPE 1 DE VALIDATION
-            const confirm1 = confirm(`PREMIÈRE CONFIRMATION :\nÊtes-vous sûr de vouloir supprimer le membre "${memberToDelete}" ?`);
-            if (!confirm1) return;
-
-            // ÉTAPE 2 DE DOUBLE VALIDATION
-            const confirm2 = confirm(`DOUBLE CONFIRMATION DE SÉCURITÉ :\nAttention, cela effacera également la réponse et les données de "${memberToDelete}".\n\nConfirmer définitivement la suppression ?`);
-            if (!confirm2) return;
-
-            // Suppression de la liste et de la base de données
-            ALL_MEMBERS = ALL_MEMBERS.filter(m => m !== memberToDelete);
-            await saveMembersList();
-            
-            try {
-                await deleteDoc(doc(db, "b2s_repas", memberToDelete));
-            } catch (e) {
-                console.error("Erreur suppression réponse :", e);
-            }
-
-            populateMemberSelects();
-            updateDashboard();
-            alert(`Le membre ${memberToDelete} a été supprimé définitivement.`);
-        };
-
-        window.adminLoadMemberResponse = function(member) {
-            if (!member) return;
-            const data = globalResponses[member] || {};
-            document.getElementById('admin-edit-attendance').value = data.attendance || 'Présent';
-            document.getElementById('admin-edit-guests').value = data.guestNumber || 0;
-            document.getElementById('admin-edit-comment').value = data.comment || '';
-        };
-
-        window.adminSaveMemberResponse = async function() {
-            const member = document.getElementById('admin-edit-member').value;
-            if (!member) {
-                alert("Veuillez sélectionner un membre.");
-                return;
-            }
-
-            const attendance = document.getElementById('admin-edit-attendance').value;
-            const guestNumber = parseInt(document.getElementById('admin-edit-guests').value) || 0;
-            const comment = document.getElementById('admin-edit-comment').value.trim();
-
-            const now = new Date();
-            const fullDateTime = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
-
-            const payload = {
-                attendance,
-                hasGuests: guestNumber > 0,
-                guestNumber: attendance === 'Présent' ? guestNumber : 0,
-                comment,
-                updatedAt: fullDateTime + " (par Admin)"
-            };
-
-            try {
-                await setDoc(doc(db, "b2s_repas", member), payload, { merge: true });
-                alert(`La réponse de ${member} a bien été enregistrée par l'admin !`);
-            } catch (e) {
-                console.error("Erreur modification Admin :", e);
-                alert("Erreur lors de la sauvegarde.");
-            }
-        };
-
-        
-        window.onUserSelected = async function(selectedMember) {
-            currentMember = selectedMember;
-            const authBox = document.getElementById('auth-box');
-            const authError = document.getElementById('user-auth-error');
-            authError.classList.add('hidden');
-
-            if (!currentMember) {
-                authBox.classList.add('hidden');
-                window.logoutUser();
-                return;
-            }
-
-            try {
-                const userDoc = await getDoc(doc(db, "b2s_repas", currentMember));
-                const data = userDoc.exists() ? userDoc.data() : {};
-                // On vérifie si accountCreated est vrai OU si un email/uid est déjà enregistré
-                const hasAccount = Boolean(data.accountCreated || data.email || data.uid);
-
-                authBox.classList.remove('hidden');
-                const statusMsg = document.getElementById('auth-status-msg');
-                const emailGroup = document.getElementById('email-group');
-                const btnSubmit = document.getElementById('btn-auth-submit');
-
-                if (hasAccount) {
-                    statusMsg.innerHTML = `🔒 Compte existant pour <strong>${currentMember}</strong>. Saisissez votre mot de passe :`;
-                    emailGroup.classList.add('hidden');
-                    btnSubmit.textContent = "Se connecter";
-                } else {
-                    statusMsg.innerHTML = `🆕 Première connexion pour <strong>${currentMember}</strong>. Créez vos identifiants :`;
-                    emailGroup.classList.remove('hidden');
-                    btnSubmit.textContent = "Créer mon compte";
-                }
-            } catch (e) {
-                console.error("Erreur lecture profil Firestore :", e);
-                authError.textContent = "Impossible de vérifier le compte (erreur de permissions Firestore).";
-                authError.classList.remove('hidden');
-            }
-        };
-
-        window.handleUserAuth = async function() {
-            const passwordInput = document.getElementById('user-password');
-            const emailInput = document.getElementById('user-email');
-            const authError = document.getElementById('user-auth-error');
-            const password = passwordInput.value.trim();
-
-            authError.classList.add('hidden');
-
-            if (!password) {
-                authError.textContent = "Veuillez saisir un mot de passe.";
-                authError.classList.remove('hidden');
-                return;
-            }
-
-            const userDoc = await getDoc(doc(db, "b2s_repas", currentMember));
-            const data = userDoc.exists() ? userDoc.data() : {};
-            const hasAccount = Boolean(data.accountCreated || data.email || data.uid);
-
-            try {
-                if (hasAccount) {
-                    const email = data.email;
-                    if (!email) {
-                        authError.textContent = "Aucun e-mail associé à ce membre dans la base Firestore.";
-                        authError.classList.remove('hidden');
-                        return;
-                    }
-                    await signInWithEmailAndPassword(auth, email, password);
-                } else {
-                    const email = emailInput.value.trim();
-                    if (!email) {
-                        authError.textContent = "Un e-mail valide est requis pour la création de compte.";
-                        authError.classList.remove('hidden');
-                        return;
-                    }
-                    if (password.length < 6) {
-                        authError.textContent = "Le mot de passe doit contenir au moins 6 caractères.";
-                        authError.classList.remove('hidden');
-                        return;
-                    }
-
-                    try {
-                        // On essaie de créer le compte dans Authentication
-                        const userCred = await createUserWithEmailAndPassword(auth, email, password);
-                        await setDoc(doc(db, "b2s_repas", currentMember), {
-                            uid: userCred.user.uid,
-                            email: email,
-                            accountCreated: true
-                        }, { merge: true });
-                    } catch (err) {
-                        // Si le compte existe déjà dans Auth mais manquait dans Firestore, on le connecte
-                        if (err.code === 'auth/email-already-in-use') {
-                            await signInWithEmailAndPassword(auth, email, password);
-                            // On répare et crée le document Firestore manquant à la volée
-                            await setDoc(doc(db, "b2s_repas", currentMember), {
-                                email: email,
-                                accountCreated: true
-                            }, { merge: true });
-                        } else {
-                            throw err;
-                        }
-                    }
-                }
-
-                unlockForm();
-            } catch (err) {
-                console.error("Erreur Auth :", err);
-                if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-                    authError.textContent = "Mot de passe incorrect.";
-                } else {
-                    authError.textContent = "Erreur : " + err.message;
-                }
-                authError.classList.remove('hidden');
-            }
-        };
-            
-        function unlockForm() {
-            isAuthenticatedUser = true;
-            document.getElementById('auth-box').classList.add('hidden');
-
-            const rsvpForm = document.getElementById('rsvp-form');
-            rsvpForm.classList.remove('opacity-50', 'pointer-events-none');
-
-            document.getElementById('logged-user-name').textContent = currentMember;
-            document.getElementById('authenticated-badge').classList.remove('hidden');
-
-            if (globalResponses[currentMember]) {
-                const resp = globalResponses[currentMember];
-                if (resp.attendance) {
-                    const radio = document.querySelector(`input[name="attendance"][value="${resp.attendance}"]`);
-                    if (radio) radio.checked = true;
-                    window.toggleGuests(resp.attendance === 'Présent');
-                }
-                if (resp.hasGuests) {
-                    document.getElementById('has-guests').checked = true;
-                    window.toggleGuestCount();
-                    document.getElementById('guest-number').value = resp.guestNumber || 1;
-                }
-                document.getElementById('comment').value = resp.comment || '';
-            }
-        }
-
-        window.logoutUser = function() {
-            signOut(auth);
-            isAuthenticatedUser = false;
-            document.getElementById('authenticated-badge').classList.add('hidden');
-            document.getElementById('rsvp-form').classList.add('opacity-50', 'pointer-events-none');
-            document.getElementById('rsvp-form').reset();
-            window.toggleGuests(false);
-            document.getElementById('user-password').value = "";
-            document.getElementById('auth-box').classList.add('hidden');
-        };
-
-        function getNextEventDate() {
-            const now = new Date();
-            let year = now.getFullYear();
-            let month = now.getMonth();
-            
-            let lastDay = new Date(year, month + 1, 0);
-            let dayOfWeek = lastDay.getDay();
-            let diff = (dayOfWeek + 2) % 7; 
-            let lastFridayDate = new Date(year, month, lastDay.getDate() - diff);
-            
-            if (now > lastFridayDate) {
-                month++;
-                if (month > 11) { month = 0; year++; }
-                lastDay = new Date(year, month + 1, 0);
-                dayOfWeek = lastDay.getDay();
-                diff = (dayOfWeek + 2) % 7;
-                lastFridayDate = new Date(year, month, lastDay.getDate() - diff);
-            }
-
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            return `Repas du ${lastFridayDate.toLocaleDateString('fr-FR', options)} à 12h30`;
-        }
-
-        function initRealtimeListener() {
-            onSnapshot(collection(db, "b2s_repas"), (snapshot) => {
-                globalResponses = {};
-                snapshot.forEach((docSnap) => {
-                    globalResponses[docSnap.id] = docSnap.data();
-                });
-                updateDashboard();
-            });
-        }
-
-        window.resetForm = function() {
-            document.getElementById('user-select').value = "";
-            window.logoutUser();
-        };
-
-        window.toggleAdminLogin = function() {
-            const adminBox = document.getElementById('admin-login-box');
-            const adminInput = document.getElementById('admin-password');
-            const error = document.getElementById('admin-error');
-
-            adminBox.classList.toggle('hidden');
-            if (!adminBox.classList.contains('hidden')) {
-                adminInput.value = "";
-                error.classList.add('hidden');
-                adminInput.focus();
-            }
-        };
-
-        window.checkAdmin = function() {
-            const adminInput = document.getElementById('admin-password');
-            const error = document.getElementById('admin-error');
-            const password = adminInput.value.trim();
-
-            if (!password) {
-                error.textContent = "Veuillez saisir le mot de passe.";
-                error.classList.remove('hidden');
-                return;
-            }
-
-            if (password === ADMIN_PASSWORD) {
-                error.classList.add('hidden');
-                isAdmin = true;
-                adminInput.value = "";
-
-                document.getElementById('admin-login-box').classList.add('hidden');
-                document.getElementById('admin-trigger-box').classList.add('hidden');
-                document.getElementById('admin-active-box').classList.remove('hidden');
-                document.getElementById('admin-controls').classList.remove('hidden');
-                document.getElementById('admin-tools-box').classList.remove('hidden');
-                document.getElementById('th-actions').classList.remove('hidden');
-                updateDashboard();
-            } else {
-                error.textContent = "Mot de passe incorrect.";
-                error.classList.remove('hidden');
-            }
-        };
-
-        window.exitAdmin = function() {
-            isAdmin = false;
-            document.getElementById('admin-active-box').classList.add('hidden');
-            document.getElementById('admin-trigger-box').classList.remove('hidden');
-            document.getElementById('admin-controls').classList.add('hidden');
-            document.getElementById('admin-tools-box').classList.add('hidden');
-            document.getElementById('th-actions').classList.add('hidden');
-            updateDashboard();
-        };
-
-        window.userRequestResetPassword = async function() {
-            if (!currentMember) {
-                alert("Veuillez d'abord sélectionner votre nom dans le menu déroulant.");
-                return;
-            }
-
-            try {
-                const userDoc = await getDoc(doc(db, "b2s_repas", currentMember));
-                if (userDoc.exists() && userDoc.data().email) {
-                    await sendPasswordResetEmail(auth, userDoc.data().email);
-                    alert(`Un e-mail de réinitialisation a été envoyé à ${userDoc.data().email}.`);
-                } else {
-                    alert("Aucune adresse email enregistrée pour ce membre.");
-                }
-            } catch (error) {
-                console.error("Erreur de réinitialisation :", error);
-                alert("Impossible d'envoyer l'e-mail de réinitialisation.");
-            }
-        };
-
-        window.adminSendResetEmail = async function() {
-            const selectedMember = document.getElementById('admin-user-select').value;
-            if (!selectedMember) {
-                alert("Veuillez sélectionner un membre.");
-                return;
-            }
-
-            try {
-                const userDoc = await getDoc(doc(db, "b2s_repas", selectedMember));
-                if (userDoc.exists() && userDoc.data().email) {
-                    await sendPasswordResetEmail(auth, userDoc.data().email);
-                    alert(`E-mail de réinitialisation envoyé avec succès à ${userDoc.data().email}.`);
-                } else {
-                    alert("Aucune adresse e-mail trouvée pour ce membre.");
-                }
-            } catch (error) {
-                console.error("Erreur admin reset :", error);
-                alert("Erreur lors de l'envoi du mail.");
-            }
-        };
-
-        window.toggleGuests = function(isPresent) {
-            const container = document.getElementById('guests-container');
-            if (isPresent) {
-                container.classList.remove('hidden');
-            } else {
-                container.classList.add('hidden');
-                document.getElementById('has-guests').checked = false;
-                window.toggleGuestCount();
-            }
-        };
-
-        window.toggleGuestCount = function() {
-            const isChecked = document.getElementById('has-guests').checked;
-            const countBox = document.getElementById('guest-count-box');
-            if (isChecked) {
-                countBox.classList.remove('hidden');
-            } else {
-                countBox.classList.add('hidden');
-                document.getElementById('guest-number').value = "1";
-            }
-        };
-
-        window.submitRsvp = async function(event) {
-            event.preventDefault();
-
-            if (!isAuthenticatedUser || !currentMember) {
-                alert("Vous devez être connecté sous votre nom pour enregistrer votre réponse.");
-                return;
-            }
-
-            const checkedRadio = document.querySelector('input[name="attendance"]:checked');
-            if (!checkedRadio) return;
-
-            const attendance = checkedRadio.value;
-            const hasGuests = document.getElementById('has-guests').checked;
-            const guestNumber = hasGuests ? parseInt(document.getElementById('guest-number').value) || 0 : 0;
-            const comment = document.getElementById('comment').value.trim();
-
-            const now = new Date();
-            const fullDateTime = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
-
-            const payload = {
-                attendance,
-                hasGuests,
-                guestNumber: attendance === 'Présent' && hasGuests ? guestNumber : 0,
-                comment,
-                updatedAt: fullDateTime
-            };
-
-            try {
-                await setDoc(doc(db, "b2s_repas", currentMember), payload, { merge: true });
-                alert("Vos modifications ont bien été enregistrées en ligne !");
-            } catch (e) {
-                console.error("Erreur d'enregistrement : ", e);
-                alert("Erreur lors de l'enregistrement. Vérifiez votre connexion.");
-            }
-        };
-
-        window.adminDeleteResponse = async function(member) {
-            if (confirm(`Voulez-vous réinitialiser la réponse de ${member} ?`)) {
-                try {
-                    await deleteDoc(doc(db, "b2s_repas", member));
-                } catch (e) {
-                    console.error("Erreur de suppression : ", e);
-                }
-            }
-        };
-
-        window.exportToCSV = function() {
-            let presentsCount = 0;
-            let guestsCount = 0;
-            let absentsCount = 0;
-            let pendingCount = 0;
-
-            ALL_MEMBERS.forEach(member => {
-                const data = globalResponses[member];
-                if (data && data.attendance) {
-                    if (data.attendance === 'Présent') {
-                        presentsCount++;
-                        guestsCount += (data.guestNumber || 0);
-                    } else if (data.attendance === 'Absent') {
-                        absentsCount++;
-                    }
-                } else {
-                    pendingCount++;
-                }
-            });
-
-            const totalPersons = presentsCount + guestsCount;
-            const exportDate = new Date().toLocaleDateString('fr-FR') + ' à ' + new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'});
-
-            let csvContent = "\uFEFF";
-            
-            csvContent += `"RECAPITULATIF REPAS B2S SAINT-MALO";"Généré le : ${exportDate}"\n`;
-            csvContent += `"Total Membres Présents";"${presentsCount}"\n`;
-            csvContent += `"Total Invités";"${guestsCount}"\n`;
-            csvContent += `"TOTAL COMPLET PERSONNES PRESENTES (Membres + Invités)";"${totalPersons}"\n`;
-            csvContent += `"Total Membres Absents";"${absentsCount}"\n`;
-            csvContent += `"En attente de réponse";"${pendingCount}"\n\n`;
-
-            csvContent += "Membre;Statut;Invités;Commentaire;Date et Heure de Mise à jour\n";
-
-            ALL_MEMBERS.forEach(member => {
-                const data = globalResponses[member] || { attendance: "En attente", guestNumber: 0, comment: "", updatedAt: "" };
-                const cleanComment = (data.comment || "").replace(/[\r\n]+/g, " ").replace(/"/g, '""');
-                const row = [
-                    `"${member}"`,
-                    `"${data.attendance}"`,
-                    `"${data.guestNumber || 0}"`,
-                    `"${cleanComment}"`,
-                    `"${data.updatedAt || ''}"`
-                ];
-                csvContent += row.join(";") + "\n";
-            });
-
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-            link.setAttribute("href", url);
-            link.setAttribute("download", "b2s_repas_recapitulatif_complet.csv");
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        };
-
-        function updateDashboard() {
-            const tbody = document.getElementById('responses-table-body');
-            if (!tbody) return;
-            tbody.innerHTML = '';
-
-            let presentsCount = 0;
-            let guestsCount = 0;
-            let absentsCount = 0;
-
-            ALL_MEMBERS.sort().forEach(member => {
-                const data = globalResponses[member];
-                let statusBadge = '';
-                let guestText = '-';
-                let commentText = '-';
-
-                if (data && data.attendance) {
-                    if (data.attendance === 'Présent') {
-                        presentsCount++;
-                        guestsCount += (data.guestNumber || 0);
-                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Présent(e)</span>`;
-                    } else {
-                        absentsCount++;
-                        statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">Absent(e)</span>`;
-                    }
-                    guestText = (data.guestNumber > 0) ? `+ ${data.guestNumber} invité(e)(s)` : 'Aucun';
-                    commentText = data.comment || '-';
-                } else {
-                    statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">En attente</span>`;
-                }
-
-                let actionsTd = '';
-                if (isAdmin && data) {
-                    actionsTd = `<td class="p-3"><button onclick="adminDeleteResponse('${member}')" class="text-red-600 hover:text-red-800 text-xs bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded font-medium">Réinitialiser</button></td>`;
-                } else if (isAdmin) {
-                    actionsTd = `<td class="p-3"></td>`;
-                }
-
-                const row = `
-                    <tr class="hover:bg-slate-50">
-                        <td class="p-3 font-medium text-slate-800">${member}</td>
-                        <td class="p-3">${statusBadge}</td>
-                        <td class="p-3 text-slate-600">${guestText}</td>
-                        <td class="p-3 text-slate-500 italic text-xs">${commentText}</td>
-                        ${actionsTd}
-                    </tr>
-                `;
-                tbody.innerHTML += row;
-            });
-
-            document.getElementById('stat-presents').innerText = presentsCount;
-            document.getElementById('stat-guests').innerText = guestsCount;
-            document.getElementById('stat-total-repas').innerText = presentsCount + guestsCount;
-            document.getElementById('stat-absents').innerText = absentsCount;
-        }
-
-        window.addEventListener('DOMContentLoaded', async () => {
-            await loadCustomMembersList();
-            document.getElementById('event-date').innerText = getNextEventDate();
-            initRealtimeListener();
-        });
-    </script>
+<!-- En-tête responsive -->
+<header class="bg-b2sBurgundy text-white shadow-md py-4 sm:py-6 px-3 sm:px-4">
+<div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-6">
+
+<div class="flex-shrink-0">
+<img src="rhumlogo.png" alt="Logo Route du Rhum" class="h-24 sm:h-36 md:h-44 lg:h-52 object-contain rounded shadow-sm bg-white/10 p-1">
+</div>
+
+<div class="flex-grow flex flex-col items-center text-center w-full">
+<h1 class="text-lg sm:text-xl md:text-2xl font-bold tracking-wide">Repas Mensuel des Membres B2S</h1>
+<p id="event-date" class="text-b2sRose font-medium mt-1 text-sm sm:text-base md:text-lg mb-3 sm:mb-4"></p>
+
+<div class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-md justify-items-center">
+<div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
+<span id="stat-presents" class="text-base sm:text-xl md:text-2xl font-extrabold text-green-300">0</span>
+<span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Présents</span>
+</div>
+<div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
+<span id="stat-guests" class="text-base sm:text-xl md:text-2xl font-extrabold text-pink-300">0</span>
+<span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Invités</span>
+</div>
+<div class="flex flex-col items-center bg-b2sRose/40 backdrop-blur-sm border border-b2sRose rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-lg">
+<span id="stat-total-repas" class="text-base sm:text-xl md:text-2xl font-extrabold text-white">0</span>
+<span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-white font-semibold">Total</span>
+</div>
+<div class="flex flex-col items-center bg-white/15 backdrop-blur-sm border border-white/20 rounded-full w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 justify-center shadow-inner">
+<span id="stat-absents" class="text-base sm:text-xl md:text-2xl font-extrabold text-red-300">0</span>
+<span class="text-[9px] sm:text-[11px] md:text-xs uppercase tracking-wider text-slate-200">Absents</span>
+</div>
+</div>
+</div>
+
+<div class="flex-shrink-0">
+<img src="NEW LOGO B2S.jpg" alt="Logo B2S Saint-Malo" class="h-24 sm:h-36 md:h-44 lg:h-52 object-contain rounded shadow-sm bg-white/10 p-1">
+</div>
+
+</div>
+</header>
+
+<!-- Contenu Principal -->
+<main class="max-w-4xl mx-auto px-3 sm:px-4 py-6 sm:py-8 w-full flex-grow">
+
+<!-- Bandeau Administrateur (visible uniquement pour le compte administrateur connecté) -->
+<div id="admin-active-box" class="hidden flex justify-end items-center gap-3 mb-4">
+<span class="bg-b2sRose text-white text-xs px-2.5 py-1 rounded-full font-semibold">Mode Admin Actif</span>
+<button type="button" id="btn-toggle-admin-tools" class="bg-slate-200 text-slate-700 hover:bg-slate-300 text-xs px-3 py-1.5 rounded-lg font-medium transition-colors">Afficher / masquer les outils</button>
+</div>
+
+<!-- Panneau de Gestion Administrateur -->
+<div id="admin-tools-box" class="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 border border-slate-200 hidden space-y-6">
+
+<!-- 1. Saisie / Modification Réponse par Admin -->
+<div class="border-b border-slate-200 pb-5">
+<h3 class="text-base font-bold text-b2sBurgundy mb-2">✏️ Saisir / Modifier la réponse d'un membre</h3>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+<div>
+<label class="block text-xs font-semibold text-slate-600 mb-1">Sélectionnez un membre :</label>
+<select id="admin-edit-member" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+<option value="">-- Choisir un membre --</option>
+</select>
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-600 mb-1">Statut Présence :</label>
+<select id="admin-edit-attendance" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+<option value="Présent">Présent(e)</option>
+<option value="Absent">Absent(e)</option>
+</select>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+<div>
+<label class="block text-xs font-semibold text-slate-600 mb-1">Nombre d'invités :</label>
+<input type="number" id="admin-edit-guests" min="0" max="10" value="0" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+<div>
+<label class="block text-xs font-semibold text-slate-600 mb-1">Commentaire / Remarque :</label>
+<input type="text" id="admin-edit-comment" maxlength="300" placeholder="Optionnel" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+</div>
+<button type="button" id="btn-admin-save" class="bg-b2sBurgundy text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-b2sDark transition-colors shadow-sm">
+💾 Enregistrer la réponse
+</button>
+</div>
+
+<!-- 2. Gestion des membres (Ajout / Suppression) -->
+<div class="border-b border-slate-200 pb-5">
+<h3 class="text-base font-bold text-b2sBurgundy mb-2">👤 Gestion de la Liste des Membres</h3>
+<p class="text-xs text-slate-500 mb-3">Chaque membre est rattaché à une adresse e-mail : seul le titulaire de cette adresse (vérifiée) pourra répondre pour ce membre. Si le nom existe déjà, seul l'e-mail est mis à jour.</p>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+<input type="text" id="admin-new-member" maxlength="60" placeholder="NOM Prénom (ex: DUPONT Jean)" class="p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+<input type="email" id="admin-new-member-email" maxlength="120" placeholder="e-mail du membre" class="p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+<div class="mb-4">
+<button type="button" id="btn-admin-add" class="bg-emerald-600 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-sm">
+➕ Ajouter / mettre à jour ce membre
+</button>
+</div>
+
+<div class="flex flex-col sm:flex-row gap-3">
+<select id="admin-delete-member-select" class="p-2.5 border border-slate-300 rounded-lg text-sm flex-grow focus:ring-2 focus:ring-b2sRose focus:outline-none">
+<option value="">-- Sélectionner un membre à supprimer --</option>
+</select>
+<button type="button" id="btn-admin-delete" class="bg-red-600 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-red-700 transition-colors shadow-sm">
+🗑️ Supprimer le membre
+</button>
+</div>
+</div>
+
+<!-- 3. Réinitialisation de mot de passe -->
+<div class="border-b border-slate-200 pb-5">
+<h3 class="text-base font-bold text-b2sBurgundy mb-2">📧 Mot de passe membre</h3>
+<div class="flex flex-col sm:flex-row gap-3">
+<select id="admin-user-select" class="p-2.5 border border-slate-300 rounded-lg text-sm flex-grow focus:ring-2 focus:ring-b2sRose focus:outline-none">
+<option value="">-- Choisir un membre --</option>
+</select>
+<button type="button" id="btn-admin-reset" class="bg-slate-700 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-slate-800 transition-colors shadow-sm">
+Envoyer lien de réinitialisation
+</button>
+</div>
+</div>
+
+<!-- 4. Migration (une seule fois) -->
+<div>
+<h3 class="text-base font-bold text-b2sBurgundy mb-2">🔄 Migration des anciennes données (une seule fois)</h3>
+<p class="text-xs text-slate-500 mb-3">Déplace les e-mails stockés dans les anciennes fiches vers la zone privée, puis les supprime des fiches publiques.</p>
+<button type="button" id="btn-admin-migrate" class="bg-amber-600 text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-amber-700 transition-colors shadow-sm">
+Lancer la migration
+</button>
+</div>
+
+</div>
+
+<!-- Section Connexion Membre -->
+<section id="form-section" class="bg-white rounded-xl shadow-md p-4 sm:p-6 mb-6 sm:mb-8 border border-slate-100">
+<div class="flex justify-between items-center mb-4 sm:mb-6 pb-3 border-b border-slate-100">
+<h2 id="welcome-member" class="text-lg sm:text-xl font-bold text-b2sBurgundy">Connexion Membre</h2>
+</div>
+
+<!-- Authentification -->
+<form id="auth-form" class="mb-6 p-4 bg-slate-100 border border-slate-200 rounded-lg space-y-3" novalidate>
+<p class="text-sm font-medium text-slate-700">Connectez-vous avec l'adresse e-mail enregistrée par l'administrateur pour votre nom.</p>
+<div>
+<label for="user-email" class="block text-xs font-semibold text-slate-600 mb-1">Votre e-mail *</label>
+<input type="email" id="user-email" autocomplete="username" placeholder="nom@exemple.fr" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+<div>
+<label for="user-password" class="block text-xs font-semibold text-slate-600 mb-1">Votre mot de passe * (10 caractères minimum)</label>
+<input type="password" id="user-password" autocomplete="current-password" placeholder="Mot de passe" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+<div class="flex flex-wrap items-center gap-3 pt-1">
+<button type="submit" id="btn-login" class="bg-b2sBurgundy text-white text-xs px-4 py-2.5 rounded-lg font-semibold hover:bg-b2sDark transition-colors">Se connecter</button>
+<button type="button" id="btn-signup" class="bg-slate-700 text-white text-xs px-4 py-2.5 rounded-lg font-semibold hover:bg-slate-800 transition-colors">Créer mon compte</button>
+<button type="button" id="btn-forgot" class="text-xs text-slate-500 hover:text-b2sBurgundy underline">Mot de passe oublié ?</button>
+</div>
+<p id="user-auth-error" class="text-xs text-red-600 font-medium hidden"></p>
+<p id="user-auth-info" class="text-xs text-emerald-700 font-medium hidden"></p>
+</form>
+
+<!-- E-mail non vérifié -->
+<div id="verify-box" class="hidden mb-6 p-4 bg-amber-50 border border-amber-200 rounded-lg space-y-3">
+<p class="text-sm text-amber-900">Votre adresse e-mail n'est pas encore vérifiée. Cliquez sur le lien reçu par e-mail (pensez aux courriers indésirables), puis sur « J'ai vérifié ».</p>
+<div class="flex flex-wrap gap-3">
+<button type="button" id="btn-check-verified" class="bg-b2sBurgundy text-white text-xs px-4 py-2.5 rounded-lg font-semibold hover:bg-b2sDark">J'ai vérifié mon e-mail</button>
+<button type="button" id="btn-resend-verification" class="bg-slate-200 text-slate-700 text-xs px-4 py-2.5 rounded-lg font-semibold hover:bg-slate-300">Renvoyer l'e-mail de vérification</button>
+<button type="button" id="btn-verify-logout" class="text-xs text-red-600 hover:underline font-medium">Déconnexion</button>
+</div>
+</div>
+
+<!-- Formulaire de réponse -->
+<form id="rsvp-form" class="space-y-6 opacity-50 pointer-events-none transition-opacity duration-200">
+<div id="authenticated-badge" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs p-3 rounded-lg flex justify-between items-center">
+<span id="logged-user-label"></span>
+<button type="button" id="btn-logout" class="text-xs text-red-600 hover:underline font-medium">Déconnexion</button>
+</div>
+
+<div>
+<label class="block font-medium text-slate-700 mb-2 text-sm sm:text-base">Serez-vous présent(e) ? *</label>
+<div class="flex flex-row items-center gap-8">
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input type="radio" name="attendance" value="Présent" required class="w-4 h-4 text-b2sRose focus:ring-b2sRose">
+<span class="font-medium text-green-700 text-sm sm:text-base">Présent(e)</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer select-none">
+<input type="radio" name="attendance" value="Absent" required class="w-4 h-4 text-b2sRose focus:ring-b2sRose">
+<span class="font-medium text-red-600 text-sm sm:text-base">Absent(e)</span>
+</label>
+</div>
+</div>
+
+<div id="guests-container" class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200 hidden">
+<label class="flex items-center gap-3 cursor-pointer">
+<input type="checkbox" id="has-guests" class="w-5 h-5 text-b2sRose rounded focus:ring-b2sRose">
+<span class="font-medium text-slate-700 text-sm sm:text-base">Je suis accompagné(e) par des invité(e)s</span>
+</label>
+
+<div id="guest-count-box" class="hidden pl-6 pt-2">
+<label for="guest-number" class="block text-xs sm:text-sm font-medium text-slate-600 mb-1">Nombre d'invité(e)(s) supplémentaire(s) :</label>
+<input type="number" id="guest-number" min="1" max="10" value="1" class="w-32 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-b2sRose focus:outline-none text-sm sm:text-base">
+<p class="text-xs text-slate-500 mt-1">Tarif : Facturation du repas en plus par personne invitée.</p>
+</div>
+</div>
+
+<div>
+<label for="comment" class="block font-medium text-slate-700 mb-2 text-sm sm:text-base">Commentaires / Régimes alimentaires / Remarques :</label>
+<textarea id="comment" rows="3" maxlength="300" placeholder="Laissez un commentaire ici..." class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-b2sRose focus:outline-none text-sm sm:text-base"></textarea>
+</div>
+
+<div class="flex flex-col sm:flex-row gap-3">
+<button type="submit" class="flex-grow bg-b2sRose text-white py-3 rounded-lg font-semibold hover:bg-pink-700 transition-colors shadow-sm text-sm sm:text-base">
+Enregistrer / Mettre à jour ma réponse
+</button>
+</div>
+</form>
+</section>
+
+<!-- Liste des Membres (visible après connexion) -->
+<div class="bg-white rounded-xl shadow-md p-4 sm:p-6 border border-slate-100 mb-8">
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 pb-2 border-b border-slate-100 gap-3">
+<h3 class="text-base sm:text-md font-bold text-b2sBurgundy">👥 Suivi des Inscriptions de tous les Membres</h3>
+
+<div id="admin-controls" class="hidden flex items-center gap-2">
+<button type="button" id="btn-export" class="bg-emerald-600 text-white text-xs px-3 py-1.5 rounded-lg font-medium hover:bg-emerald-700 transition-colors flex items-center gap-1 shadow-sm">
+📥 Télécharger le récapitulatif (CSV)
+</button>
+</div>
+</div>
+
+<div class="overflow-x-auto max-h-[500px] overflow-y-auto">
+<table class="w-full text-left border-collapse min-w-[500px]">
+<thead>
+<tr class="text-xs uppercase text-slate-500 bg-slate-100 sticky top-0">
+<th class="p-3">Membre</th>
+<th class="p-3">Statut</th>
+<th class="p-3">Invités</th>
+<th class="p-3">Commentaire</th>
+<th id="th-actions" class="p-3 hidden">Actions Admin</th>
+</tr>
+</thead>
+<tbody id="responses-table-body" class="text-sm divide-y divide-slate-100">
+<tr><td colspan="5" class="p-4 text-center text-slate-400 italic">Connectez-vous pour voir les inscriptions.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+</main>
+
+<!-- Pied de page -->
+<footer class="bg-b2sDark text-white py-4 text-center text-xs">
+<p>&copy; 2026 B2S Saint-Malo-Marc Delaunay - Tous droits réservés.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
 </body>
 </html>
