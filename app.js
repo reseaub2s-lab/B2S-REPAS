@@ -194,8 +194,6 @@ async function recheckVerified() {
 function resetUiLoggedOut() {
   isAdmin = false;
   currentMember = "";
-  globalResponses = {};
-  if (unsubscribeResponses) { unsubscribeResponses(); unsubscribeResponses = null; }
   show('auth-form');
   hide('verify-box');
   hide('authenticated-badge');
@@ -218,9 +216,6 @@ async function onUserReady(user) {
 
   const email = (user.email || "").toLowerCase();
   isAdmin = email === ADMIN_EMAIL;
-
-  await loadMembersList();
-  startResponsesListener();
 
   // Retrouver le membre rattaché à cet e-mail (zone privée, protégée par les règles)
   currentMember = "";
@@ -531,17 +526,6 @@ function updateDashboard() {
   if (!tbody) return;
   tbody.textContent = '';
 
-  const loggedIn = !!auth.currentUser && auth.currentUser.emailVerified;
-  if (!loggedIn) {
-    const tr = document.createElement('tr');
-    const td = cell("p-4 text-center text-slate-400 italic", "Connectez-vous pour voir les inscriptions.");
-    td.colSpan = 5;
-    tr.appendChild(td);
-    tbody.appendChild(tr);
-    ['stat-presents', 'stat-guests', 'stat-total-repas', 'stat-absents'].forEach((id) => { $(id).textContent = "0"; });
-    return;
-  }
-
   let presentsCount = 0, guestsCount = 0, absentsCount = 0;
 
   [...ALL_MEMBERS].sort().forEach((member) => {
@@ -648,6 +632,9 @@ window.addEventListener('DOMContentLoaded', () => {
   $('event-date').textContent = getNextEventDate();
   populateMemberSelects();
   updateDashboard();
+  // Lecture publique : la liste et les réponses s'affichent sans connexion
+  loadMembersList().then(updateDashboard);
+  startResponsesListener();
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) { resetUiLoggedOut(); return; }
