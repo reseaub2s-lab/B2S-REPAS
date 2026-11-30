@@ -19,6 +19,12 @@
 @media all and (display-mode: standalone) {
   header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px) !important; }
 }
+html, body { overflow-x: hidden; max-width: 100%; }
+@media (max-width: 430px) {
+  header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px) !important; }
+  header .grid-cols-4 { max-width: 20rem; margin-left: auto; margin-right: auto; gap: 6px !important; }
+  header .grid-cols-4 > div { width: 3.6rem !important; height: 3.6rem !important; }
+}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
@@ -299,6 +305,6 @@ Enregistrer / Mettre à jour ma réponse
 <p>&copy; 2026 B2S Saint-Malo-Marc Delaunay - Tous droits réservés.</p>
 </footer>
 
-<script type="module" src="app.js?v=20261204"></script>
+<script type="module" src="app.js?v=20261205"></script>
 </body>
 </html>
