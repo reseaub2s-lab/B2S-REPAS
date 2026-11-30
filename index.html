@@ -15,6 +15,11 @@
 <title>B2S Saint-Malo - Inscription au repas mensuel B2S</title>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script src="tailwind-config.js"></script>
+<style>
+@media all and (display-mode: standalone) {
+  header { padding-top: calc(env(safe-area-inset-top, 0px) + 36px) !important; }
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between">
 
@@ -294,6 +299,6 @@ Enregistrer / Mettre à jour ma réponse
 <p>&copy; 2026 B2S Saint-Malo-Marc Delaunay - Tous droits réservés.</p>
 </footer>
 
-<script type="module" src="app.js?v=20261203"></script>
+<script type="module" src="app.js?v=20261204"></script>
 </body>
 </html>
