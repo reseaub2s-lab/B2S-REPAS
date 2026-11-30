@@ -432,6 +432,27 @@ async function adminDeleteResponse(member) {
   }
 }
 
+async function adminResetAllMeals() {
+  if (!requireAdmin()) return;
+  if (!confirm("PREMIÈRE CONFIRMATION :\nRéinitialiser les repas de TOUS les membres (présence, invités, commentaires) ?\n\nAvez-vous téléchargé le récapitulatif CSV avant ?")) return;
+  if (!confirm("DOUBLE CONFIRMATION :\nToutes les réponses seront effacées définitivement. La liste des membres est conservée.\n\nConfirmer la remise à zéro ?")) return;
+  try {
+    const snap = await getDocs(collection(db, "b2s_repas"));
+    let batch = writeBatch(db);
+    let ops = 0;
+    for (const d of snap.docs) {
+      batch.delete(d.ref);
+      ops++;
+      if (ops >= 400) { await batch.commit(); batch = writeBatch(db); ops = 0; }
+    }
+    if (ops > 0) await batch.commit();
+    alert(`Remise à zéro terminée : ${snap.size} réponse(s) effacée(s).`);
+  } catch (e) {
+    console.error("Erreur remise à zéro :", e.code);
+    alert("Erreur pendant la remise à zéro.");
+  }
+}
+
 async function adminMigrateLegacy() {
   if (!requireAdmin()) return;
   if (!confirm("Déplacer les e-mails des anciennes fiches vers la zone privée et les retirer des fiches publiques ?")) return;
@@ -619,6 +640,8 @@ function bindEvents() {
   $('btn-admin-delete').addEventListener('click', adminDeleteMember);
   $('btn-admin-reset').addEventListener('click', adminSendResetEmail);
   $('btn-admin-migrate').addEventListener('click', adminMigrateLegacy);
+  const btnResetAll = $('btn-admin-reset-all');
+  if (btnResetAll) btnResetAll.addEventListener('click', adminResetAllMeals);
   $('btn-export').addEventListener('click', exportToCSV);
 
   // Repli si une image ne charge pas (remplace l'ancien attribut inline onerror)
