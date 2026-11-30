@@ -693,6 +693,16 @@ function bindEvents() {
 
 window.addEventListener('DOMContentLoaded', () => {
   bindEvents();
+  // Evite que le clavier / le curseur se place tout seul sur le champ e-mail à l'arrivée (page qui remonte)
+  let userInteracted = false;
+  ['pointerdown', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, () => { userInteracted = true; }, { once: true, passive: true }));
+  const calmStart = () => {
+    if (userInteracted) return;
+    const a = document.activeElement;
+    if (a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
+    window.scrollTo(0, 0);
+  };
+  [0, 200, 600, 1200, 2500].forEach((ms) => setTimeout(calmStart, ms));
   refreshEventDate();
   populateMemberSelects();
   updateDashboard();
