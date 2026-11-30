@@ -462,7 +462,7 @@ function formatEventDate(dateStr, timeStr) {
   const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (isNaN(d.getTime())) return null;
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  return { date: d, text: "Repas du " + d.toLocaleDateString('fr-FR', options) + " à " + t[1] + "h" + t[2] };
+  return { date: d, text: "Repas du " + d.toLocaleDateString('fr-FR', options) + "\nà " + t[1] + "h" + t[2] };
 }
 
 function refreshEventDate() {
@@ -682,7 +682,7 @@ function getNextEventDate() {
     lastFridayDate = new Date(year, month, lastDay.getDate() - diff);
   }
   const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-  return `Repas du ${lastFridayDate.toLocaleDateString('fr-FR', options)} à 12h30`;
+  return `Repas du ${lastFridayDate.toLocaleDateString('fr-FR', options)}\nà 12h30`;
 }
 
 // ---------- Initialisation ----------
