@@ -519,34 +519,6 @@ async function adminResetEventDate() {
   }
 }
 
-async function adminMigrateLegacy() {
-  if (!requireAdmin()) return;
-  if (!confirm("Déplacer les e-mails des anciennes fiches vers la zone privée et les retirer des fiches publiques ?")) return;
-  try {
-    const snap = await getDocs(collection(db, "b2s_repas"));
-    let count = 0;
-    let batch = writeBatch(db);
-    let ops = 0;
-    for (const d of snap.docs) {
-      const data = d.data();
-      if (!data.email && !data.uid && data.accountCreated === undefined) continue;
-      if (data.email) {
-        batch.set(doc(db, "b2s_private", d.id), { email: String(data.email).trim().toLowerCase() }, { merge: true });
-        ops++;
-      }
-      batch.update(d.ref, { email: deleteField(), uid: deleteField(), accountCreated: deleteField() });
-      ops++;
-      count++;
-      if (ops >= 400) { await batch.commit(); batch = writeBatch(db); ops = 0; }
-    }
-    if (ops > 0) await batch.commit();
-    alert(`Migration terminée : ${count} fiche(s) traitée(s).`);
-  } catch (e) {
-    console.error("Erreur migration :", e.code);
-    alert("Erreur pendant la migration.");
-  }
-}
-
 function csvCell(value) {
   let s = String(value ?? "").replace(/[\r\n]+/g, " ");
   // Neutralise les formules Excel (=, +, -, @)
@@ -705,7 +677,6 @@ function bindEvents() {
   $('btn-admin-add').addEventListener('click', adminAddMember);
   $('btn-admin-delete').addEventListener('click', adminDeleteMember);
   $('btn-admin-reset').addEventListener('click', adminSendResetEmail);
-  $('btn-admin-migrate').addEventListener('click', adminMigrateLegacy);
   const btnResetAll = $('btn-admin-reset-all');
   if (btnResetAll) btnResetAll.addEventListener('click', adminResetAllMeals);
   const btnSaveEvent = $('btn-admin-save-event');
