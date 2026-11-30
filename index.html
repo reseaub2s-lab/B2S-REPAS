@@ -133,6 +133,30 @@ Envoyer lien de réinitialisation
 </div>
 </div>
 
+<!-- 3 ter. Date et heure du repas -->
+<div class="border-b border-slate-200 pb-5">
+<h3 class="text-base font-bold text-b2sBurgundy mb-2">📅 Date et heure du repas</h3>
+<p class="text-xs text-slate-500 mb-3">Par défaut, le repas a lieu le dernier vendredi du mois à 12h30. Choisissez ici une autre date et/ou une autre heure : elles s'afficheront en haut de la page pour tous les membres. Une fois la date passée, le site revient automatiquement au dernier vendredi du mois.</p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+<div>
+<label for="admin-event-date" class="block text-xs font-semibold text-slate-600 mb-1">Date du repas :</label>
+<input type="date" id="admin-event-date" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+<div>
+<label for="admin-event-time" class="block text-xs font-semibold text-slate-600 mb-1">Heure du repas :</label>
+<input type="time" id="admin-event-time" value="12:30" class="w-full p-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-b2sRose focus:outline-none">
+</div>
+</div>
+<div class="flex flex-col sm:flex-row gap-3">
+<button type="button" id="btn-admin-save-event" class="bg-b2sBurgundy text-white px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-b2sDark transition-colors shadow-sm">
+💾 Enregistrer la date du repas
+</button>
+<button type="button" id="btn-admin-reset-event" class="bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg text-xs font-semibold hover:bg-slate-300 transition-colors">
+↩️ Revenir au dernier vendredi du mois
+</button>
+</div>
+</div>
+
 <!-- 3 bis. Remise à zéro mensuelle des repas -->
 <div class="border-b border-slate-200 pb-5">
 <h3 class="text-base font-bold text-b2sBurgundy mb-2">🧹 Remise à zéro des repas (fin de mois)</h3>
