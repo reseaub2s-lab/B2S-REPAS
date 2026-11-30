@@ -453,6 +453,72 @@ async function adminResetAllMeals() {
   }
 }
 
+let eventOverride = null;
+
+function formatEventDate(dateStr, timeStr) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || "");
+  const t = /^(\d{2}):(\d{2})$/.exec(timeStr || "");
+  if (!m || !t) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (isNaN(d.getTime())) return null;
+  const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  return { date: d, text: "Repas du " + d.toLocaleDateString('fr-FR', options) + " à " + t[1] + "h" + t[2] };
+}
+
+function refreshEventDate() {
+  let text = getNextEventDate();
+  if (eventOverride) {
+    const f = formatEventDate(eventOverride.date, eventOverride.time);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (f && f.date >= today) text = f.text;
+  }
+  $('event-date').textContent = text;
+}
+
+function startEventListener() {
+  onSnapshot(doc(db, "b2s_config", "event"), (snap) => {
+    eventOverride = snap.exists() ? snap.data() : null;
+    refreshEventDate();
+    const dInput = $('admin-event-date');
+    const tInput = $('admin-event-time');
+    if (dInput && tInput && eventOverride) {
+      dInput.value = eventOverride.date || "";
+      tInput.value = eventOverride.time || "12:30";
+    }
+  }, (err) => {
+    console.error("Erreur lecture date du repas :", err.code);
+  });
+}
+
+async function adminSaveEventDate() {
+  if (!requireAdmin()) return;
+  const date = $('admin-event-date').value;
+  const time = $('admin-event-time').value || "12:30";
+  if (!formatEventDate(date, time)) { alert("Veuillez choisir une date et une heure valides."); return; }
+  try {
+    await setDoc(doc(db, "b2s_config", "event"), { date, time, updatedAt: nowStamp() });
+    alert("La date du repas a bien été enregistrée.");
+  } catch (e) {
+    console.error("Erreur enregistrement date du repas :", e.code);
+    alert("Erreur lors de l'enregistrement de la date du repas.");
+  }
+}
+
+async function adminResetEventDate() {
+  if (!requireAdmin()) return;
+  if (!confirm("Revenir à la date automatique (dernier vendredi du mois à 12h30) ?")) return;
+  try {
+    await deleteDoc(doc(db, "b2s_config", "event"));
+    $('admin-event-date').value = "";
+    $('admin-event-time').value = "12:30";
+    alert("Retour à la date automatique.");
+  } catch (e) {
+    console.error("Erreur retour date automatique :", e.code);
+    alert("Erreur lors du retour à la date automatique.");
+  }
+}
+
 async function adminMigrateLegacy() {
   if (!requireAdmin()) return;
   if (!confirm("Déplacer les e-mails des anciennes fiches vers la zone privée et les retirer des fiches publiques ?")) return;
@@ -642,6 +708,10 @@ function bindEvents() {
   $('btn-admin-migrate').addEventListener('click', adminMigrateLegacy);
   const btnResetAll = $('btn-admin-reset-all');
   if (btnResetAll) btnResetAll.addEventListener('click', adminResetAllMeals);
+  const btnSaveEvent = $('btn-admin-save-event');
+  if (btnSaveEvent) btnSaveEvent.addEventListener('click', adminSaveEventDate);
+  const btnResetEvent = $('btn-admin-reset-event');
+  if (btnResetEvent) btnResetEvent.addEventListener('click', adminResetEventDate);
   $('btn-export').addEventListener('click', exportToCSV);
 
   // Repli si une image ne charge pas (remplace l'ancien attribut inline onerror)
@@ -652,12 +722,13 @@ function bindEvents() {
 
 window.addEventListener('DOMContentLoaded', () => {
   bindEvents();
-  $('event-date').textContent = getNextEventDate();
+  refreshEventDate();
   populateMemberSelects();
   updateDashboard();
   // Lecture publique : la liste et les réponses s'affichent sans connexion
   loadMembersList().then(updateDashboard);
   startResponsesListener();
+  startEventListener();
 
   onAuthStateChanged(auth, async (user) => {
     if (!user) { resetUiLoggedOut(); return; }
