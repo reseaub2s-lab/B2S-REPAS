@@ -94,6 +94,14 @@ function populateMemberSelects() {
   });
 }
 
+// Liste complète à enregistrer : celle de la base, sinon celle écrite ci-dessus.
+// Évite qu'un premier ajout ou retrait remplace toute la liste par un seul nom.
+async function currentMembersList() {
+  const snap = await getDoc(doc(db, "b2s_config", "members_list"));
+  const stored = snap.exists() && Array.isArray(snap.data().members) ? snap.data().members : [];
+  return stored.length ? stored : [...DEFAULT_MEMBERS];
+}
+
 // ---------- Authentification ----------
 function authErrorMessage(err) {
   switch (err && err.code) {
@@ -370,7 +378,8 @@ async function adminAddMember() {
   try {
     const batch = writeBatch(db);
     batch.set(doc(db, "b2s_private", name), { email });
-    batch.set(doc(db, "b2s_config", "members_list"), { members: arrayUnion(name) }, { merge: true });
+    const members = [...new Set([...(await currentMembersList()), name])];
+    batch.set(doc(db, "b2s_config", "members_list"), { members }, { merge: true });
     await batch.commit();
     if (!exists) ALL_MEMBERS.push(name);
     populateMemberSelects();
@@ -392,7 +401,8 @@ async function adminDeleteMember() {
   if (!confirm(`DOUBLE CONFIRMATION :\nCela effacera aussi sa réponse et son e-mail enregistré.\n(Son compte de connexion devra être supprimé à part dans la console Firebase.)\n\nConfirmer définitivement ?`)) return;
   try {
     const batch = writeBatch(db);
-    batch.set(doc(db, "b2s_config", "members_list"), { members: arrayRemove(member) }, { merge: true });
+    const members = (await currentMembersList()).filter((m) => m !== member);
+    batch.set(doc(db, "b2s_config", "members_list"), { members }, { merge: true });
     batch.delete(doc(db, "b2s_repas", member));
     batch.delete(doc(db, "b2s_private", member));
     await batch.commit();
