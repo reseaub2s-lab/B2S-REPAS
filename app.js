@@ -241,6 +241,16 @@ async function onUserReady(user) {
     show('th-actions');
   }
 
+  // Bandeau placé hors du formulaire : il n'est plus grisé quand aucun membre n'est rattaché
+  const badgeBox = $('authenticated-badge');
+  $('rsvp-form').before(badgeBox);
+  badgeBox.classList.add('mb-6', 'gap-3', 'flex-wrap');
+  const btnOut = $('btn-logout');
+  btnOut.textContent = isAdmin ? "Déconnexion administrateur" : "Déconnexion";
+  btnOut.className = isAdmin
+    ? "text-base sm:text-lg font-bold text-white bg-red-600 hover:bg-red-700 px-5 py-3 rounded-lg shadow-sm transition-colors"
+    : "text-xs text-red-600 hover:underline font-medium";
+
   $('welcome-member').textContent = currentMember ? "Bonjour " + currentMember : "Espace connecté";
   show('authenticated-badge');
   $('logged-user-label').textContent = currentMember
